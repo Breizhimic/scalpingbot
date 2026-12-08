@@ -1,0 +1,6 @@
+# Connecteur MetaTrader 5 - Windows uniquement. Le terminal doit tourner
+# en local avec un compte deja connecte a la main.
+#
+# C'est la seule dependance du projet : tout le reste vient de la
+# bibliotheque standard.
+MetaTrader5==5.0.6090

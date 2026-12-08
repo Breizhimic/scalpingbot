@@ -1,0 +1,49 @@
+//@version=6
+// =============================================================================
+// Iteration 1 - ligne de base du cout d'execution
+// =============================================================================
+// Transposition du banc d'essai MT5 (xau_banc.py) sur donnees XAUUSD reelles.
+//
+// Les entrees sont deterministes et decorrelees du prix : une position tous
+// les N barres, sens alterne par la parite de bar_index. Aucun signal.
+//
+// PROJET.md section 4.3 predit une esperance de moins le cout d'execution,
+// quel que soit le couple TP/SL. Ce backtest verifie la prediction sur
+// 2,5 ans de bougies 5 minutes, et donne le chiffre que tout signal devra
+// battre pour meriter d'exister.
+//
+// Refuse de la demande initiale : rien. Aucun element interdit demande.
+// =============================================================================
+
+strategy("XAU Ligne de base - cout d'execution", overlay=true,
+     pyramiding=1, process_orders_on_close=true,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     margin_long=100, margin_short=100)
+
+espacement = input.int(12, "Barres entre deux entrees")
+atrLen     = input.int(14, "Periode ATR")
+tpMult     = input.float(1.0, "TP en multiples d'ATR")
+slMult     = input.float(1.0, "SL en multiples d'ATR")
+
+atr = ta.atr(atrLen)
+
+// Alternance stricte long / short, independante du marche.
+cycle       = espacement * 2
+entreeLong  = bar_index % cycle == 0
+entreeShort = bar_index % cycle == espacement
+
+plat = strategy.position_size == 0
+
+if entreeLong and plat and not na(atr)
+    strategy.entry("L", strategy.long)
+    strategy.exit("LX", from_entry="L",
+         limit = close + atr * tpMult,
+         stop  = close - atr * slMult)
+
+if entreeShort and plat and not na(atr)
+    strategy.entry("S", strategy.short)
+    strategy.exit("SX", from_entry="S",
+         limit = close - atr * tpMult,
+         stop  = close + atr * slMult)
